@@ -47,7 +47,7 @@ db.notes.insertOne({
 });
 
 use('AssetManagement2022');
-db.notes.find({ Title: { $regex: "Rick", $options: "i" } });
+db.notes.find({ Title: { $regex: "Aetna", $options: "i" } });
 
 //to delete
 use('AssetManagement2022');
@@ -60,8 +60,8 @@ db.notes.find({ Title: { $regex: "amz", $options: "i" } });
 
 use('AssetManagement2022');
 db.notes.updateOne(
-  { _id: ObjectId('62f5b36bb132245d44e5a07a') },
-  { $set: { Title: 'AMZ - Primary De Comprass', Note: 'PE/mmc8585**' } }
+  { _id: ObjectId('62ee7ff1ccccd7fb457183e3') },
+  { $set: { Title: 'Aetna', Note: 'PU (lionel5116)\nBFLU@@123' } }
 );
 
 use('AssetManagement2022');
