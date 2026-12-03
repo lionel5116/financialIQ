@@ -21,6 +21,7 @@ export default function AccountFormModal({ initial, onClose, onSubmit }: Account
   const [balance, setBalance] = useState(String(initial?.balance ?? ''));
   const [interestRate, setInterestRate] = useState(String(initial?.interest_rate ?? ''));
   const [maturityDate, setMaturityDate] = useState(initial?.maturity_date ?? '');
+  const [notes, setNotes] = useState(initial?.notes ?? '');
   const [submitting, setSubmitting] = useState(false);
 
   const showRate = type === 'savings' || type === 'cd';
@@ -37,6 +38,7 @@ export default function AccountFormModal({ initial, onClose, onSubmit }: Account
         balance: balance === '' ? 0 : Number(balance),
         interest_rate: showRate && interestRate !== '' ? Number(interestRate) : null,
         maturity_date: showMaturity && maturityDate !== '' ? maturityDate : null,
+        notes: notes.trim() === '' ? null : notes,
       });
       onClose();
     } finally {
@@ -130,6 +132,18 @@ export default function AccountFormModal({ initial, onClose, onSubmit }: Account
             />
           </div>
         )}
+        <div>
+          <label htmlFor="account-notes" className={LABEL_CLASS}>
+            Notes
+          </label>
+          <textarea
+            id="account-notes"
+            rows={4}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            className={FIELD_CLASS}
+          />
+        </div>
         <div className="flex justify-end gap-2 pt-2">
           <button
             type="button"

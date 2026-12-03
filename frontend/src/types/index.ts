@@ -8,6 +8,7 @@ export interface Account {
   balance: number | string;
   interest_rate: number | string | null;
   maturity_date: string | null;
+  notes: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -82,6 +83,33 @@ export interface DashboardSummary {
   incomeExpenseTrend: IncomeExpensePoint[];
   recurringMonthlyTotal: number;
 }
+
+export type TravelStatus = 'PENDING' | 'BOOKED' | 'CANCELLED' | 'PLANNED' | 'COMPLETE';
+export type TravelRating = 'EXCELLENT' | 'GOOD' | 'AVERAGE' | 'POOR';
+
+export interface Travel {
+  id: number;
+  destination: string | null;
+  year: number | null;
+  rating: TravelRating | null;
+  travel_date: string | null;
+  airline: string | null;
+  ap_code: string | null;
+  hotel: string | null;
+  status: TravelStatus | null;
+  booking_code: string | null;
+  flight_itinerary: string | null;
+  hotel_itinerary: string | null;
+  flight_cost: number | string;
+  hotel_cost: number | string;
+  girl_cost: number | string;
+  total_cost: number | string;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type TravelInput = Omit<Travel, 'id' | 'created_at' | 'updated_at'>;
 
 export interface Note {
   _id: string;

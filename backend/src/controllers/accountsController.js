@@ -23,7 +23,7 @@ async function getAccount(req, res, next) {
 
 async function createAccount(req, res, next) {
   try {
-    const { name, type, institution, balance, interest_rate, maturity_date } = req.body;
+    const { name, type, institution, balance, interest_rate, maturity_date, notes } = req.body;
 
     if (!name || !type) {
       return res.status(400).json({ error: 'name and type are required' });
@@ -33,9 +33,9 @@ async function createAccount(req, res, next) {
     }
 
     const { rows } = await pool.query(
-      `INSERT INTO accounts (name, type, institution, balance, interest_rate, maturity_date)
-       VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
-      [name, type, institution || null, balance || 0, interest_rate || null, maturity_date || null]
+      `INSERT INTO accounts (name, type, institution, balance, interest_rate, maturity_date, notes)
+       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
+      [name, type, institution || null, balance || 0, interest_rate || null, maturity_date || null, notes || null]
     );
     res.status(201).json(rows[0]);
   } catch (err) {
@@ -45,7 +45,7 @@ async function createAccount(req, res, next) {
 
 async function updateAccount(req, res, next) {
   try {
-    const { name, type, institution, balance, interest_rate, maturity_date } = req.body;
+    const { name, type, institution, balance, interest_rate, maturity_date, notes } = req.body;
 
     if (type && !ACCOUNT_TYPES.includes(type)) {
       return res.status(400).json({ error: `type must be one of: ${ACCOUNT_TYPES.join(', ')}` });
@@ -59,9 +59,11 @@ async function updateAccount(req, res, next) {
         balance = COALESCE($4, balance),
         interest_rate = COALESCE($5, interest_rate),
         maturity_date = COALESCE($6, maturity_date),
+        -- notes is only touched when the request includes it, so it can be cleared as well as changed
+        notes = CASE WHEN $7::boolean THEN $8 ELSE notes END,
         updated_at = now()
-       WHERE id = $7 RETURNING *`,
-      [name, type, institution, balance, interest_rate, maturity_date, req.params.id]
+       WHERE id = $9 RETURNING *`,
+      [name, type, institution, balance, interest_rate, maturity_date, notes !== undefined, notes || null, req.params.id]
     );
 
     if (rows.length === 0) return res.status(404).json({ error: 'Account not found' });

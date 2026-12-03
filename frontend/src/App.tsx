@@ -6,6 +6,7 @@ import Investments from './pages/Investments';
 import Notes from './pages/Notes';
 import RecurringExpenses from './pages/RecurringExpenses';
 import Transactions from './pages/Transactions';
+import Travel from './pages/Travel';
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
             <Route path="/investments" element={<Investments />} />
             <Route path="/transactions" element={<Transactions />} />
             <Route path="/recurring" element={<RecurringExpenses />} />
+            <Route path="/travel" element={<Travel />} />
             <Route path="/notes" element={<Notes />} />
           </Routes>
         </main>

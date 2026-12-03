@@ -98,6 +98,8 @@ The Vite dev server binds to all network interfaces (`server.host: true` in `fro
 | PUT/DELETE | `/api/recurring-expenses/:id` | Update / delete a recurring expense |
 | POST | `/api/recurring-expenses/:id/log` | Create this month's transaction for one recurring expense (409 if already logged) |
 | POST | `/api/recurring-expenses/log-all` | Log every active recurring expense not yet logged this month |
+| GET/POST | `/api/travels` | List (newest first) / create travel records |
+| GET/PUT/DELETE | `/api/travels/:id` | Get / update (full replace) / delete a travel record |
 | GET | `/api/dashboard/summary` | Net worth, total assets, total cash, balances by type, allocation by asset class, month-to-date spend, income/expense trend, recurring monthly total |
 
 ## Scripts

@@ -9,6 +9,7 @@ const investmentsRouter = require('./routes/investments');
 const recurringExpensesRouter = require('./routes/recurringExpenses');
 const dashboardRouter = require('./routes/dashboard');
 const notesRouter = require('./routes/notes');
+const travelsRouter = require('./routes/travels');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
@@ -28,6 +29,7 @@ app.use('/api/investments', investmentsRouter);
 app.use('/api/recurring-expenses', recurringExpensesRouter);
 app.use('/api/dashboard', dashboardRouter);
 app.use('/api/notes', notesRouter);
+app.use('/api/travels', travelsRouter);
 
 app.use(notFound);
 app.use(errorHandler);

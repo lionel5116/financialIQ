@@ -12,6 +12,17 @@ export default function InvestmentsTable({ investments, onEdit, onDelete }: Inve
     return <p className="text-sm text-slate-500 py-8 text-center">No investment holdings yet. Add one to get started.</p>;
   }
 
+  const totals = investments.reduce(
+    (acc, inv) => {
+      acc.costBasis += Number(inv.cost_basis);
+      acc.value += Number(inv.current_value ?? Number(inv.shares) * Number(inv.current_price));
+      return acc;
+    },
+    { costBasis: 0, value: 0 }
+  );
+  const totalGain = totals.value - totals.costBasis;
+  const totalGainPct = totals.costBasis > 0 ? (totalGain / totals.costBasis) * 100 : 0;
+
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
@@ -59,6 +70,29 @@ export default function InvestmentsTable({ investments, onEdit, onDelete }: Inve
             );
           })}
         </tbody>
+        <tfoot>
+          <tr className="border-t-2 border-white/10">
+            <td colSpan={5} className="pt-3 pr-4 font-semibold text-white">
+              Total ({investments.length} {investments.length === 1 ? 'holding' : 'holdings'})
+            </td>
+            <td className="pt-3 pr-4 text-right font-semibold tabular-nums text-white">
+              {formatCurrency(totals.costBasis)}
+            </td>
+            <td className="pt-3 pr-4" />
+            <td className="pt-3 pr-4 text-right font-semibold tabular-nums text-white">{formatCurrency(totals.value)}</td>
+            <td
+              className={`pt-3 pr-4 text-right font-semibold tabular-nums ${totalGain >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}
+            >
+              {totalGain >= 0 ? '+' : ''}
+              {formatCurrency(totalGain)}
+              <span className="block text-xs font-normal">
+                {totalGain >= 0 ? '+' : ''}
+                {totalGainPct.toFixed(2)}%
+              </span>
+            </td>
+            <td className="pt-3 pl-4" />
+          </tr>
+        </tfoot>
       </table>
     </div>
   );

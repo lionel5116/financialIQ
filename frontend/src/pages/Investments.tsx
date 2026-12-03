@@ -48,38 +48,54 @@ export default function Investments() {
     return Number(inv.current_value ?? Number(inv.shares) * Number(inv.current_price));
   }
 
+  function computeTotals() {
+    const costBasis = investments.reduce((sum, i) => sum + Number(i.cost_basis), 0);
+    const value = investments.reduce((sum, i) => sum + valueOf(i), 0);
+    return { costBasis, value, gain: value - costBasis };
+  }
+
   function handleExportCsv() {
+    const totals = computeTotals();
     exportToCsv(
       'investments',
-      ['Symbol', 'Name', 'Account', 'Asset Class', 'Shares', 'Cost Basis', 'Price', 'Value'],
-      investments.map((i) => [
-        i.symbol,
-        i.name,
-        i.account_name || '',
-        ASSET_CLASS_LABELS[i.asset_class],
-        i.shares,
-        Number(i.cost_basis).toFixed(2),
-        Number(i.current_price).toFixed(2),
-        valueOf(i).toFixed(2),
-      ])
+      ['Symbol', 'Name', 'Account', 'Asset Class', 'Shares', 'Cost Basis', 'Price', 'Value', 'Gain/Loss'],
+      [
+        ...investments.map((i) => [
+          i.symbol,
+          i.name,
+          i.account_name || '',
+          ASSET_CLASS_LABELS[i.asset_class],
+          i.shares,
+          Number(i.cost_basis).toFixed(2),
+          Number(i.current_price).toFixed(2),
+          valueOf(i).toFixed(2),
+          (valueOf(i) - Number(i.cost_basis)).toFixed(2),
+        ]),
+        ['Total', '', '', '', '', totals.costBasis.toFixed(2), '', totals.value.toFixed(2), totals.gain.toFixed(2)],
+      ]
     );
   }
 
   function handleExportPdf() {
+    const totals = computeTotals();
     exportToPdf(
       'investments',
       'Investment Portfolio',
-      ['Symbol', 'Name', 'Account', 'Asset Class', 'Shares', 'Cost Basis', 'Price', 'Value'],
-      investments.map((i) => [
-        i.symbol,
-        i.name,
-        i.account_name || '',
-        ASSET_CLASS_LABELS[i.asset_class],
-        i.shares,
-        formatCurrency(i.cost_basis),
-        formatCurrency(i.current_price),
-        formatCurrency(valueOf(i)),
-      ])
+      ['Symbol', 'Name', 'Account', 'Asset Class', 'Shares', 'Cost Basis', 'Price', 'Value', 'Gain/Loss'],
+      [
+        ...investments.map((i) => [
+          i.symbol,
+          i.name,
+          i.account_name || '',
+          ASSET_CLASS_LABELS[i.asset_class],
+          i.shares,
+          formatCurrency(i.cost_basis),
+          formatCurrency(i.current_price),
+          formatCurrency(valueOf(i)),
+          formatCurrency(valueOf(i) - Number(i.cost_basis)),
+        ]),
+        ['Total', '', '', '', '', formatCurrency(totals.costBasis), '', formatCurrency(totals.value), formatCurrency(totals.gain)],
+      ]
     );
   }
 

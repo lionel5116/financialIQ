@@ -42,7 +42,7 @@ financialIQ/
 ├── frontend/
 │   ├── src/
 │   │   ├── components/      # UI components (Tables, Charts, Modals, Sidebar, Logo)
-│   │   ├── pages/           # Dashboard, Accounts, Investments, Transactions, RecurringExpenses, Notes
+│   │   ├── pages/           # Dashboard, Accounts, Investments, Transactions, RecurringExpenses, Travel, Notes
 │   │   ├── services/        # API service layers
 │   │   ├── types/           # TypeScript interfaces and types
 │   │   ├── utils/           # CSV and PDF export helpers
@@ -95,7 +95,7 @@ cd backend
 npm run snapshot
 ```
 
-`backend/scripts/snapshotSeed.js` dumps `accounts`, `transactions`, and `investments` straight from the live database into `db/seed.sql`, with explicit `id` columns and `setval(...)` calls so ids and foreign-key relationships come back exactly as they were. Re-running `npm run seed` afterward restores that exact snapshot — this is the project's backup/restore mechanism. **This repo is public** — `npm run snapshot` was run and committed with the user's explicit, informed consent (real balances, institution names, and a home address are in git history as a result). Don't run it and push without checking with the user first if that's ever in question again.
+`backend/scripts/snapshotSeed.js` dumps `accounts`, `recurring_expenses`, `transactions`, `investments`, and `travels` straight from the live database into `db/seed.sql`, with explicit `id` columns and `setval(...)` calls so ids and foreign-key relationships come back exactly as they were. Re-running `npm run seed` afterward restores that exact snapshot — this is the project's backup/restore mechanism. **This repo is public** — `npm run snapshot` was run and committed with the user's explicit, informed consent (real balances, institution names, and a home address are in git history as a result). Don't run it and push without checking with the user first if that's ever in question again.
 
 `accounts.type` allows: `checking`, `savings`, `cash`, `cd`, `ira`, `401k`, `brokerage`, `home_equity`. Once this database holds real data, schema changes (like adding `cash` or `home_equity`) must go through `backend/db/migrations/` — additive SQL run directly against the live database — rather than `npm run seed`, which would drop and discard everything. `backend/db/migrations/001_add_cash_account_type.sql` and `002_add_home_equity_account_type.sql` are the migrations that added those types here.
 
@@ -109,6 +109,15 @@ A `recurring_expenses` table (`backend/db/migrations/003_add_recurring_expenses.
 - `POST /api/recurring-expenses/log-all` does the same for every active, not-yet-logged recurring expense in one call.
 - Deleting a recurring expense does not delete transactions already generated from it (`ON DELETE SET NULL`, not `CASCADE`) — history is preserved.
 - The dashboard's `recurringMonthlyTotal` field sums `amount` across all `active` recurring expenses (regardless of whether logged yet).
+
+### Account Notes & Travel
+`backend/db/migrations/004_add_account_notes_and_travels.sql` adds a nullable `accounts.notes` (free text, edited in `AccountFormModal`) and a standalone `travels` table (no FK to accounts), seeded with travel history: `destination`, `year`, `rating` (`EXCELLENT`/`GOOD`/`AVERAGE`/`POOR`), `travel_date`, `airline`, `ap_code`, `hotel`, `status` (`PENDING`/`BOOKED`/`CANCELLED`/`PLANNED`/`COMPLETE`), `booking_code`, `flight_itinerary`, `hotel_itinerary`, `flight_cost`, `hotel_cost`, `girl_cost`, `total_cost`, `notes`.
+
+- `PUT /api/accounts/:id` only changes `notes` when the body includes the key, so omitting it preserves the value and sending `null` clears it (other account fields still use `COALESCE`).
+- `PUT /api/travels/:id` is a full replace of every editable field, since the form always sends them all.
+- `travel_date` is returned as a `'YYYY-MM-DD'` string (`to_char`) rather than a JS Date, so it can't shift a day across timezones.
+- `total_cost` is stored independently, not computed: imported history often has a total larger than flight + hotel. In `TravelFormModal` the total auto-sums the cost fields until the user types a total of their own; existing records whose total ≠ the sum open in manual mode.
+- The Travel page has a year filter; the totals footer and CSV/PDF exports reflect the filtered rows. Totals include every row shown, cancelled trips included.
 
 `TRANSACTION_CATEGORIES` (`frontend/src/utils/format.ts`) is shared between `TransactionFormModal` and `RecurringExpenseFormModal` — it now includes `insurance` alongside `income`, `housing`, `groceries`, `utilities`, `transportation`, `dining`, `subscriptions`, `interest`, `healthcare`, `other`.
 

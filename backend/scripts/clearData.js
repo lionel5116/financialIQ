@@ -7,7 +7,7 @@ const pool = require('../src/config/db');
 async function run() {
   const sql = fs.readFileSync(path.join(__dirname, '../db/clear.sql'), 'utf8');
   await pool.query(sql);
-  console.log('All data cleared (accounts, transactions, investments are now empty).');
+  console.log('All data cleared (accounts, transactions, investments, travels are now empty).');
   await pool.end();
 }
 
