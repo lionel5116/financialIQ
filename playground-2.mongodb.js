@@ -47,6 +47,14 @@ db.notes.insertOne({
 });
 
 use('AssetManagement2022');
+db.notes.insertOne({
+  Title: "Ubisoft",
+  Category: "Password",
+  Note: "PE/BFLU@@1 , codes backup XNMNDB VGPWSV TZDFSB VMFUUV YQAWYU ETEDMB"
+});
+
+
+use('AssetManagement2022');
 db.notes.find({ Title: { $regex: "Aetna", $options: "i" } });
 
 //to delete
@@ -56,12 +64,12 @@ db.notes.deleteOne({
 });
 
 use('AssetManagement2022');
-db.notes.find({ Title: { $regex: "amz", $options: "i" } });
+db.notes.find({ Title: { $regex: "Sony - Playstation", $options: "i" } });
 
 use('AssetManagement2022');
 db.notes.updateOne(
-  { _id: ObjectId('62ee7ff1ccccd7fb457183e3') },
-  { $set: { Title: 'Aetna', Note: 'PU (lionel5116)\nBFLU@@123' } }
+  { _id: ObjectId('6884f272fb288bbe8e9557c8') },
+  { $set: { Title: 'Sony - Playstation', Note: 'PE/BFLU@@2' } }
 );
 
 use('AssetManagement2022');
